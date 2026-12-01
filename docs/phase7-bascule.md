@@ -73,6 +73,27 @@ Le journal confirme chaque étape : `Groupe Identification Fan #1 : — → Fixe
 
 **Pression dans le boîtier (choix du 2026-10-09 : positive).** 3 ventilateurs en admission (avant) contre 3 en extraction (2 en haut, 1 à l'arrière) : au même %, la pression serait neutre, voire négative (le filtre avant freine l'admission). Le facteur par sortie `ControlScales` met donc les extracteurs à **75 % de la consigne** : 3 × 0,75 = 2,25 contre 3 (approximation « débit ∝ % »). L'air entre par les filtres de l'avant, la poussière n'entre pas par les fentes non filtrées. Facteur borné entre 20 et 100 %, ignoré à la température critique (tout à 100 %). Le ventirad et l'avant restent la référence du % appliqué.
 
+### Nouveau boîtier : identification du 2026-12-01
+
+Changement de boîtier : 3 ventilateurs en façade (admission, prise CHA_FAN1), 3 en bas (admission, CHA_FAN2), 1 extracteur à l'arrière (CHA_FAN3). Le tableau du 2026-10-09 ne vaut plus. Chaque canal a été mis seul à 100 % pendant 15 s (10:08–10:10 : Fan #2, #4, #7, #3, #5 ; 10:13 : Fan #1, #6), régimes relevés dans `live.json`, boîtier observé.
+
+| Canal | Ventilateur | Régime à 100 % |
+|---|---|---|
+| Fan #1 (`control/0`) | **Extracteur arrière** (CHA_FAN3) | ≈ 3 000 tr/min (≈ 1 000 à 25 %) |
+| Fan #2 (`control/1`) | **Ventirad** | ≈ 1 600 tr/min (≈ 410 à 20 %) |
+| Fan #3 (`control/2`) | rien | — |
+| Fan #4 (`control/3`) | **Façade, 3 ventilateurs**, admission (CHA_FAN1) | ≈ 1 280 tr/min (≈ 490 à 25 %) |
+| Fan #5 (`control/4`) | **Bas, 3 ventilateurs**, admission (CHA_FAN2). **Aucun régime remonté** | — |
+| Fan #6 (`control/5`) | rien | — |
+| Fan #7 (`control/6`) | rien (l'ancien arrière) | — |
+
+Conséquences :
+- avec la configuration de l'étape 4c, les 3 ventilateurs du bas restaient sur la courbe du BIOS, le ventirad était bridé à 75 % de la consigne (facteur prévu pour l'ancien extracteur du haut) et Fan #7 était piloté dans le vide ;
+- `etape-4d-nouveau-boitier.json` reprend les réglages de l'étape 4c sur les 4 canaux ci-dessus, **sans `ControlScales`** : 6 ventilateurs en admission pour 1 en extraction, la pression est déjà positive ;
+- les étapes 3 à 4c visent l'ancien câblage : ne plus les utiliser ;
+- le modèle thermique du CPU (docs/phase1-resultats.md) a été calé dans l'ancien boîtier : à vérifier sur le journal d'une session de jeu, à recalibrer si l'écart est net ;
+- les ventilateurs du bas ne remontent aucun régime : un blocage passerait inaperçu, contrôle visuel seulement.
+
 ## Étapes suivantes
 
 > Changement de plan (2026-10-09) : l'étape « un seul canal de boîtier » est sautée. Seul, un ventilateur de boîtier agit à peine sur la température CPU : le régulateur le pousserait au maximum en jeu sans rien apprendre sur la régulation. L'écriture et le retour au BIOS étant déjà validés, on passe directement au groupe CPU complet.
@@ -82,6 +103,7 @@ Le journal confirme chaque étape : `Groupe Identification Fan #1 : — → Fixe
 | 3 | Groupe CPU complet (ventirad + boîtier) : `etape-3-groupe-cpu.json` | 1 à 2 jours, dont une session de jeu | `.\probe shadow-report --days 1` : températures, bruit, états |
 | 4 | + le GPU : `etape-4b-gpu-jeu.json` (CPU réglé comme à l'étape 3b ; `etape-4-gpu.json` reprend l'étape 3) | 1 à 2 jours | point chaud ≤ 85 °C, ventilateur GPU qui suit vraiment la consigne |
 | 4c | Comme l'étape 4, ventilation CPU plafonnée à 70 % et montées adoucies : `etape-4c-gpu-jeu-doux.json` (service du 2026-11-13 ou plus récent) | une session de jeu | plus rien au-dessus de 70 %, moins de 6 min par semaine à 80 °C ou plus |
+| 4d | Les réglages de l'étape 4c sur le câblage du nouveau boîtier : `etape-4d-nouveau-boitier.json` | une session de jeu | `.\probe shadow-report --days 1` : températures et bruit comparés à l'ancien boîtier ; les 3 ventilateurs du bas tournent (à l'œil) |
 | 5 | Tests finaux | 2 h | Cinebench 30 min, jeu 1 h ; `Stop-Service` → retour au BIOS audible ; `Start-Service` → reprise en douceur |
 
 ```powershell

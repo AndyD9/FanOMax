@@ -67,15 +67,15 @@ public partial class FanViewModel(string controlId) : ViewModelBase
     }
 }
 
-/// <summary>Noms parlants des canaux de la machine (identification du 2026-10-09, docs/phase7-bascule.md).</summary>
+/// <summary>Noms parlants des canaux de la machine (identification du 2026-12-01, nouveau boîtier, docs/phase7-bascule.md).</summary>
 public static class FanNames
 {
     private static readonly Dictionary<string, string> Known = new(StringComparer.Ordinal)
     {
-        ["/lpc/nct6796dr/0/control/0"] = "Ventirad CPU",
-        ["/lpc/nct6796dr/0/control/1"] = "Haut ×2 · extraction",
-        ["/lpc/nct6796dr/0/control/3"] = "Avant ×3 · admission",
-        ["/lpc/nct6796dr/0/control/6"] = "Arrière · extraction",
+        ["/lpc/nct6796dr/0/control/0"] = "Arrière · extraction",
+        ["/lpc/nct6796dr/0/control/1"] = "Ventirad CPU",
+        ["/lpc/nct6796dr/0/control/3"] = "Façade ×3 · admission",
+        ["/lpc/nct6796dr/0/control/4"] = "Bas ×3 · admission",
         ["/gpu-amd/0/control/0"] = "Carte graphique",
     };
 
@@ -87,7 +87,7 @@ public static class FanNames
 
     /// <summary>
     /// Sortie affichée dans l'onglet « En service » : canal identifié, piloté par un groupe, ou dont le tachymètre tourne.
-    /// Le hub avant (Fan #4) ne remonte aucun régime : seule l'identification permet de l'afficher.
+    /// Les ventilateurs du bas (Fan #5) ne remontent aucun régime : seule l'identification permet de les afficher.
     /// </summary>
     public static bool IsShown(LiveFan fan)
     {

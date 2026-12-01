@@ -1,0 +1,55 @@
+{
+  // FanOMax : ÉTAPE 4d : les réglages de l'étape 4c (CPU à 73 °C en profil Silence, cible glissante, plafond 70 %, GPU piloté),
+  // recâblés pour le NOUVEAU BOÎTIER (identification du 2026-12-01, docs/phase7-bascule.md) :
+  //   - Fan #1 (control/0) : extracteur arrière, prise CHA_FAN3 ;
+  //   - Fan #2 (control/1) : ventirad ;
+  //   - Fan #4 (control/3) : façade ×3, admission, prise CHA_FAN1 ;
+  //   - Fan #5 (control/4) : bas ×3, admission, prise CHA_FAN2, sans régime remonté (contrôle visuel seulement) ;
+  //   - Fan #3, #6, #7 : rien de branché (Fan #7, l'ancien arrière, n'est plus piloté).
+  // Le bridage des extracteurs à 75 % (ControlScales de l'ancien boîtier) est retiré : il tombait sur le ventirad.
+  // Le modèle thermique du CPU date de l'ancien boîtier : le PI rattrape l'écart, mais relire le journal après une session
+  // de jeu (.\probe shadow-report --days 1). Encore trop fort : MaxPercent 60. Trop chaud : TargetDroop 0.
+  // Retour arrière : etape-0-fantome.json (plus rien n'est piloté). Ne plus utiliser les étapes 3 à 4c : elles visent l'ancien câblage.
+  "FanOMax": {
+    "Mode": "Active",
+    "Profile": "Silence",
+    "IntervalSeconds": 1,
+    "Groups": [
+      {
+        "Name": "CPU",
+        "Kind": "Cpu",
+        "Enabled": true,
+        "TemperatureSensor": "/amdcpu/0/temperature/2",
+        "PowerSensor": "/amdcpu/0/power/0",
+        // Fan #1 extracteur arrière (CHA_FAN3, ≈ 3 000 tr/min max) · Fan #2 ventirad (≈ 1 600 tr/min max)
+        // · Fan #4 façade, 3 ventilateurs (CHA_FAN1, admission, ≈ 1 280 tr/min max)
+        // · Fan #5 bas, 3 ventilateurs (CHA_FAN2, admission, sans régime remonté).
+        "Controls": [ "/lpc/nct6796dr/0/control/0", "/lpc/nct6796dr/0/control/1", "/lpc/nct6796dr/0/control/3", "/lpc/nct6796dr/0/control/4" ],
+        // Pas de ControlScales : 6 ventilateurs en admission pour 1 en extraction, la pression est déjà positive.
+        "TargetTemperature": 73,
+        "CriticalTemperature": 90,
+        "TargetDroop": 3,
+        "MaxPercent": 70,
+        "Deadband": 3,
+        "MaxRisePerSecond": 2,
+        "PowerWindowSeconds": 60,
+        "ProtectionCurve": [
+          { "Temperature": 78, "Percent": 40 },
+          { "Temperature": 83, "Percent": 70 }
+        ]
+      },
+      {
+        "Name": "GPU",
+        "Kind": "Gpu",
+        "Enabled": true,
+        "TemperatureSensor": "/gpu-amd/0/temperature/7",
+        "PowerSensor": "/gpu-amd/0/power/3",
+        "Controls": [ "/gpu-amd/0/control/0" ],
+        "TargetTemperature": 82,
+        "CriticalTemperature": 105
+      }
+    ],
+    "Safety": { "WatchdogSeconds": 5, "MaxConsecutiveErrors": 5, "ResumeAfterSeconds": 30 },
+    "ShadowLog": { "Enabled": true, "RetentionDays": 7 }
+  }
+}

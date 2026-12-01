@@ -35,6 +35,11 @@ Outil Windows qui remplace **FanControl** pour piloter les ventilateurs avec :
 | 4 IPC, 5 Historique SQLite, reste de la 6 | ⏳ à faire |
 | 8 Finitions | 🔄 interface installée par utilisateur avec démarrage automatique (`scripts\install-app.ps1`) |
 
+### Nouveau boîtier (2026-12-01)
+- 3 ventilateurs en façade (admission, CHA_FAN1), 3 en bas (admission, CHA_FAN2), 1 extracteur arrière (CHA_FAN3). Canaux identifiés de nouveau (docs/phase7-bascule.md, « Nouveau boîtier ») : Fan #1 extracteur, Fan #2 ventirad, Fan #4 façade, Fan #5 bas (sans régime remonté), Fan #3, #6, #7 vides.
+- Configuration à utiliser : **`docs/phase7/etape-4d-nouveau-boitier.json`** (réglages de l'étape 4c, 4 canaux, sans `ControlScales`). Les étapes 3 à 4c visent l'ancien câblage. Tout ce qui suit dans ce document sur les canaux (Fan #4 hub avant, Fan #7 arrière, extracteurs à 75 %) décrit l'ancien boîtier.
+- **À faire** : relire le journal après une session de jeu ; le modèle CPU (§6) a été calé dans l'ancien boîtier.
+
 ### Situation actuelle de la machine (après réinstallation)
 - .NET SDK 10.0.401 installé (winget), PawnIO installé. **FanControl ne tourne pas.**
 - Service `FanOMax` **installé et en marche** (version du 2026-10-10 à 11:26, avec les fréquences et tensions du CPU dans `live.json`), en **mode Active** sur le groupe CPU depuis le **2026-10-10 à 16:04** (config = `docs/phase7/etape-3-groupe-cpu.json`) :
@@ -151,7 +156,7 @@ scripts/                install-service.ps1, uninstall-service.ps1 (admin) ; ins
 | Dynamique CPU | 51 % de la hausse en 3 s, T90 = 7 s : la température suit la puissance |
 | Cinebench, ventilateurs à 100 % | 77,5–79 °C (plafonné par la THM limit de 80 °C), score 3 384 |
 | Profils | Silence 70 °C / 50 % · Normal 67 °C / 75 % · Perf 65 °C / 100 % (cible CPU / ventilation en régime limité) ; GPU 85 / 82 / 78 °C |
-| Canaux PWM | `/lpc/nct6796dr/0/control/0` = Fan #1 (ventirad), `control/1` = Fan #2 haut, `control/3` = Fan #4 hub avant ×3 (sans RPM), `control/6` = Fan #7 arrière ; `control/2` et `control/4` vides |
+| Canaux PWM (nouveau boîtier, 2026-12-01) | `/lpc/nct6796dr/0/control/0` = Fan #1 extracteur arrière (CHA_FAN3), `control/1` = Fan #2 ventirad, `control/3` = Fan #4 façade ×3 (CHA_FAN1, admission), `control/4` = Fan #5 bas ×3 (CHA_FAN2, admission, sans RPM) ; `control/2`, `control/5` et `control/6` vides |
 | Capteurs | CPU `/amdcpu/0/temperature/2` + `/amdcpu/0/power/0` ; GPU `/gpu-amd/0/temperature/7` + `/gpu-amd/0/power/3` |
 | Curve Optimizer | C0 −16 (★ meilleur cœur), C1 −29, C2 −28 (● 2e meilleur cœur), C3 à C7 −30 |
 
